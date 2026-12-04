@@ -25,7 +25,7 @@
 
 package net.impactdev.impactor.api.storage.connections.sql.hikari;
 
-import net.impactdev.impactor.api.storage.StorageMetadata;
+import net.impactdev.impactor.api.storage.meta.StorageMetadata;
 import net.impactdev.impactor.api.storage.connections.StorageCredentials;
 
 import java.util.Map;

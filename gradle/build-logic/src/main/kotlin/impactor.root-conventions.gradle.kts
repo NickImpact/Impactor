@@ -22,8 +22,11 @@ tasks {
 //    }
 
     tasks.create("bumpVersions", BumpVersions::class)
-    val changelog = tasks.register("changelog", GenerateChangelog::class)
+    val changelog = tasks.register("changelog", GenerateChangelog::class) {
+        description = ""
+    }
     val writeChangelog by registering {
+        description = ""
         dependsOn(changelog)
         doLast {
             val plugin = this.project.rootProject.property("plugin")

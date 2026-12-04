@@ -16,16 +16,14 @@ open class GenerateApiMetadata : DefaultTask() {
             .resolve("src")
             .resolve("main")
             .resolve("resources")
-            .resolve("impactor")
-            .resolve(project.name)
             .resolve("metadata.json")
         )
 
         target.parentFile.mkdirs()
-        val metadata = ProjectMetadata(project.moduleVersion())
+        val metadata = ProjectMetadata(project.name, project.moduleVersion())
         target.writeText(gson.toJson(metadata))
     }
 
 }
 
-internal data class ProjectMetadata(val version: String)
+internal data class ProjectMetadata(val module: String, val version: String)

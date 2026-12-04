@@ -5,7 +5,7 @@ plugins {
 }
 
 tasks {
-    val metadata = tasks.create("generateMetadata", GenerateApiMetadata::class)
+    val metadata = tasks.maybeCreate<GenerateApiMetadata>("generateMetadata")
     processResources {
         dependsOn(metadata)
     }

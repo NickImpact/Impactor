@@ -1,7 +1,7 @@
 /*
  * This file is part of Impactor, licensed under the MIT License (MIT).
  *
- * Copyright (c) 2018-2022 NickImpact
+ * Copyright (c) 2018-2025 NickImpact
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,36 +23,48 @@
  *
  */
 
-package net.impactdev.impactor.api.storage;
+package net.impactdev.impactor.api.core;
 
 import net.kyori.adventure.key.Key;
-import net.kyori.adventure.pointer.Pointer;
-import net.kyori.adventure.pointer.Pointered;
-import net.kyori.adventure.pointer.Pointers;
-import org.jetbrains.annotations.NotNull;
 
-public final class StorageMetadata implements Pointered {
+import java.util.function.Supplier;
 
-    public static Pointer<Integer> PING = Pointer.pointer(Integer.class, Key.key("impactor", "ping"));
-    public static Pointer<Long> FILE_SIZE = Pointer.pointer(Long.class, Key.key("impactor", "file_size"));
-    public static Pointer<Long> DATA_SIZE = Pointer.pointer(Long.class, Key.key("impactor", "data_size"));
+/**
+ * Represents a typical API entrypoint for most aspects of Impactor's API. Services will be responsible
+ * for distributing access to the core functionality of a module.
+ *
+ * @since 6.0.0
+ */
+public interface Service {
 
-    private final Pointers pointers;
+    /**
+     * Responsible for constructing core elements of the service. This is the earliest point in the lifecycle
+     * for a service and should be used to perform necessary initialization efforts of the service.
+     *
+     * @since 6.0.0
+     */
+    void construct();
 
-    public StorageMetadata() {
-        this.pointers = Pointers.empty();
-    }
+    /**
+     * Responsible for performing late-init tasks following construction of the service, and ultimately,
+     * starting the service.
+     *
+     * @since 6.0.0
+     */
+    void start();
 
-    private StorageMetadata(final Pointers pointers) {
-        this.pointers = pointers;
-    }
+    /**
+     * Responsible for performing safe cleanup and shutdown of the service.
+     *
+     * @since 6.0.0
+     */
+    void shutdown();
 
-    public <T> StorageMetadata with(Pointer<T> pointer, T value) {
-        return new StorageMetadata(this.pointers.toBuilder().withStatic(pointer, value).build());
-    }
+    /**
+     * A provider of a service.
+     *
+     * @since 6.0.0
+     */
+    record Provider<S extends Service>(Key key, Supplier<S> supplier) { }
 
-    @Override
-    public @NotNull Pointers pointers() {
-        return this.pointers;
-    }
 }

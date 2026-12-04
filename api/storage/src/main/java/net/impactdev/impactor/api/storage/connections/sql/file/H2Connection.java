@@ -25,7 +25,7 @@
 
 package net.impactdev.impactor.api.storage.connections.sql.file;
 
-import net.impactdev.impactor.api.storage.StorageMetadata;
+import net.impactdev.impactor.api.storage.meta.StorageMetadata;
 import org.h2.jdbc.JdbcConnection;
 
 import java.nio.file.Path;
