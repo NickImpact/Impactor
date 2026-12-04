@@ -25,77 +25,14 @@
 
 package net.impactdev.impactor.api.platform;
 
-import net.impactdev.impactor.api.platform.details.JavaVersion;
-import net.impactdev.impactor.api.platform.details.Loader;
-import net.impactdev.impactor.api.platform.metrics.PerformanceService;
-import net.impactdev.impactor.loader.logging.PrettyPrinter;
-import net.impactdev.impactor.loader.modules.ModuleMetadata;
-import org.intellij.lang.annotations.Pattern;
-
-import java.util.Optional;
-import java.util.Set;
-
-public interface Platform extends PrettyPrinter.IPrettyPrintable {
+public interface Platform {
 
     /**
-     * Represents an element detailing the Java environment hosting this instance of
-     * Impactor. This will include things such as the version of Java as well as the
-     * vendor of the particular JDK/JRE in use.
-     *
-     * @return An element describing the version of Java in use by the platform
-     */
-    JavaVersion java();
-
-    /**
-     * Represents an attribute of the platform, denoting the loader which was responsible
-     * for launching Impactor. For instance, if launched by Fabric, the attribute would
-     * not the particular API version of Fabric.
-     *
-     * @return The loader which launched Impactor
-     * @since 6.0.0
-     */
-    Loader loader();
-
-    /**
-     * Provides the services responsible for monitoring performance of the platform. This will
-     * include details such as memory usage, server tick times, and much more.
-     *
-     * @return The service responsible for monitoring performance of the platform
-     * @since 6.0.0
-     */
-    PerformanceService performance();
-
-    /**
-     * Returns a set of {@link ModuleMetadata} describing mods running on the platform.
-     *
+     * Returns identity information about the platform.
      *
      * @return
+     * @since 6.0.0
      */
-    Set<ModuleMetadata> mods();
+    PlatformIdentity identity();
 
-    /**
-     * Attempts to locate a registered mod using the given mod ID. The ID is expected to
-     * follow the traditional rules for mod IDs.
-     *
-     * @param id The mod ID to query
-     * @return An optionally wrapped set of metadata describing a mod if found, empty otherwise
-     */
-    Optional<ModuleMetadata> mod(@Pattern("[a-z][a-z0-9_-]{0,63}") String id);
-
-    @Override
-    default void print(PrettyPrinter printer) {
-        printer.title("Platform Details");
-        printer.add("Loader: %s", this.loader().type().displayName());
-        printer.add("Version: %s", this.loader().version());
-        this.loader().minecraft().ifPresent(version -> printer.add("Minecraft: %s (Protocol: %#X / Snapshot: %b)", version.version(), version.protocol(), version.isSnapshot()));
-
-        printer.hr('-');
-        printer.add("Metrics:");
-
-
-        printer.hr('-');
-        printer.add("Mod Tree");
-
-        // TODO
-    }
 }

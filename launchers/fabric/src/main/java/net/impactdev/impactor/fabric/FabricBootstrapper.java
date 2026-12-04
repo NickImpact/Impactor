@@ -26,15 +26,13 @@
 package net.impactdev.impactor.fabric;
 
 import net.fabricmc.api.ModInitializer;
-import net.impactdev.impactor.loader.ImpactorInitializer;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.fabricmc.loader.launch.common.FabricLauncherBase;
 
 public final class FabricBootstrapper implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        ImpactorInitializer initializer = new ImpactorInitializer();
-        initializer.initialize();
+        FabricLauncherBase.getLauncher().propose();
     }
+
 }

@@ -1,32 +1,43 @@
-import extensions.writeVersion
-
 plugins {
-    id("impactor.loom-conventions")
-}
-
-architectury {
-    platformSetupLoomIde()
-    fabric()
+    id("impactor.base-conventions")
+    alias(libs.plugins.fabric.loom)
 }
 
 dependencies {
     sequenceOf(
-        projects.loader,
         projects.api.core,
+//        projects.api.commands,
         projects.api.networking,
         projects.api.storage,
         projects.api.schedulers,
+
+        projects.modded
     ).forEach {
         api(it)
         bundle(it)
     }
 
+    minecraft(libs.minecraft)
+    mappings(loom.officialMojangMappings())
+
     modImplementation(libs.fabric.loader)
-    sequenceOf("fabric-lifecycle-events-v1", "fabric-networking-api-v1").forEach {
-        modImplementation(fabricApi.module(it, rootProject.property("fabric-api").toString()))
-    }
+
+    modImplementation(platform(libs.fabric.bom))
+    modImplementation(libs.bundles.fabric)
+
+    modImplementation(libs.bundles.cloud.fabric)
 }
 
-tasks {
+sourceSets {
+    main {
+        java.srcDirs(
+            "src/accessor/java",
+            "src/mixin/java"
+        )
 
+        resources.srcDirs(
+            "src/accessor/resources",
+            "src/mixin/resources"
+        )
+    }
 }

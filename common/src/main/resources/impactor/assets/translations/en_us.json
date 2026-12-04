@@ -1,0 +1,21 @@
+{
+  "translations": {
+    "installing": "<gray>Attempting to install translations now...",
+    "installing-language": "<gray>Installing language: <yellow><impactor:language:id> <gray>[<green><impactor:language:name><gray>]",
+    "install-complete": "<gray>Installation complete!",
+    "install-failed": "<red>Installation has failed..."
+  },
+  "commands": {
+    "confirmations": {
+      "required": "<yellow>This command requires confirmation. Click here to confirm your request...",
+      "no-pending": "<red>There are no pending commands for you to confirm at this time..."
+    },
+    "cooldowns": {
+      "active": "<yellow>This command is on cooldown for another <impactor:commands:cooldown-active:time> seconds..."
+    },
+    "exception": {
+      "base": "<red>An error occurred while processing this command...",
+      "hover": "Click to copy exception trace"
+    }
+  }
+}

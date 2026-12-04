@@ -1,34 +1,27 @@
 package net.impactdev.impactor.api.commands;
 
-import net.kyori.adventure.audience.Audience;
+import net.impactdev.impactor.api.platform.audience.Permissible;
 import net.kyori.adventure.audience.ForwardingAudience;
-import net.minecraft.commands.CommandSourceStack;
-import org.jetbrains.annotations.NotNull;
-
-import java.util.Collections;
+import net.kyori.adventure.identity.Identified;
+import net.kyori.adventure.util.TriState;
 
 /**
  * Represents a reference to some sort of subject capable of sending commands.
  *
  * @since 6.0.0
  */
-public record CommandSource(Audience source, CommandSourceStack delegate) implements ForwardingAudience.Single {
-
-    /**
-     * Represents the subject bound to this source. This subject is the actual source of execution
-     * for the command, and can range from a player, an entity, or the server itself.
-     *
-     * @return The true subject represented by this source object
-     * @since 6.0.0
-     */
-    @Override
-    public Audience source() {
-        return this.source;
-    }
+public interface CommandSource extends ForwardingAudience.Single, Identified, Permissible {
 
     @Override
-    public @NotNull Audience audience() {
-        return this.source;
+    @SuppressWarnings("OverrideOnly")
+    default TriState hasPermission(String permission) {
+        if (this.audience() instanceof Permissible permissible) {
+            return permissible.hasPermission(permission);
+        }
+
+        // Only permissible sources will be able to have permissions attached to them, assume
+        // operator status for all other sources
+        return TriState.TRUE;
     }
 
 }

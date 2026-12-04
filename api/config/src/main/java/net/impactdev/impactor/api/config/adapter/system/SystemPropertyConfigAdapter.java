@@ -25,17 +25,12 @@
 
 package net.impactdev.impactor.api.config.adapter.system;
 
-import net.impactdev.impactor.api.core.annotations.DesignBasedOn;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-@DesignBasedOn(
-        github = "https://github.com/LuckPerms/LuckPerms/tree/master",
-        license = "https://github.com/LuckPerms/LuckPerms/blob/master/LICENSE.txt"
-)
 public final class SystemPropertyConfigAdapter extends StringBasedConfigAdapter {
 
     private static final Pattern PREFIX = Pattern.compile("[.]$");
@@ -48,6 +43,7 @@ public final class SystemPropertyConfigAdapter extends StringBasedConfigAdapter 
      * sort of identifier, suffixed with a '.' at minimum.
      *
      * @param prefix
+     * @since 6.0.0
      */
     public SystemPropertyConfigAdapter(final String prefix) {
         this(prefix, in -> false);

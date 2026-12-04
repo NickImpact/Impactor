@@ -1,0 +1,13 @@
+{
+  "Group": "Impactor",
+  "Name": "Impactor",
+  "Version": "${version}",
+  "Description": "A server utility providing many API capabilities",
+  "Authors": [{ "Name": "Nick" }],
+  "ServerVersion": "*",
+  "Dependencies": {},
+  "OptionalDependencies": {},
+  "DisabledByDefault": false,
+  "Main": "net.impactdev.impactor.hytale.entrypoint.ImpactorHytaleEntrypoint",
+  "IncludesAssetPack": true
+}

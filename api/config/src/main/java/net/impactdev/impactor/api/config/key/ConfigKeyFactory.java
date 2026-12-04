@@ -27,61 +27,160 @@ package net.impactdev.impactor.api.config.key;
 
 import com.google.common.collect.ImmutableMap;
 import net.impactdev.impactor.api.config.adapter.ConfigurationAdapter;
-import net.impactdev.impactor.api.core.annotations.DesignBasedOn;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 
-@DesignBasedOn(
-        github = "https://github.com/LuckPerms/LuckPerms/tree/master",
-        license = "https://github.com/LuckPerms/LuckPerms/blob/master/LICENSE.txt"
-)
+/**
+ * A factory interface meant for creating {@link ConfigKey ConfigKeys}. A set of helper functions exist
+ * for creating common types of keys. For further key types, make use of the {@link #key(ConfigResolver)} method
+ * to generate custom key loaders.
+ *
+ * @param <T> The value type of the key
+ * @since 6.0.0
+ */
+@FunctionalInterface
 public interface ConfigKeyFactory<T> {
 
     ConfigKeyFactory<Boolean> BOOLEAN = ConfigurationAdapter::getBoolean;
     ConfigKeyFactory<String> STRING = ConfigurationAdapter::getString;
+    ConfigKeyFactory<Integer> INTEGER = ConfigurationAdapter::getInteger;
+    ConfigKeyFactory<Long> LONG = ConfigurationAdapter::getLong;
+    ConfigKeyFactory<Double> DOUBLE = ConfigurationAdapter::getDouble;
+    ConfigKeyFactory<Float> FLOAT = ConfigurationAdapter::getFloat;
     ConfigKeyFactory<List<String>> STRING_LIST = ConfigurationAdapter::getStringList;
-    ConfigKeyFactory<String> LOWERCASE_STRING = (adapter, path, def) -> adapter.getString(path, def).toLowerCase(Locale.ROOT);
     ConfigKeyFactory<Map<String, String>> STRING_MAP = (config, path, def) -> ImmutableMap.copyOf(config.getStringMap(path, ImmutableMap.of()));
 
-    static <T> SimpleConfigKey<T> key(Function<ConfigurationAdapter, T> function) {
-        return new SimpleConfigKey<>(function);
+    /**
+     * Creates a new {@link ConfigKey} using the given {@link Function}.
+     *
+     * @param resolver The function to use to extract the value from the config
+     * @return A new {@link ConfigKey}
+     * @param <T> The value type of the key
+     * @since 6.0.0
+     */
+    static <T> ConfigKey<T> key(ConfigResolver<T> resolver) {
+        return new ConfigKeyImpl<>(resolver);
     }
 
-    static <T> SimpleConfigKey<T> notReloadable(SimpleConfigKey<T> key) {
-        key.setReloadable(false);
+    /**
+     * A wrapper function for a {@link ConfigKey}, marking it as incapable of being reloaded
+     * during the runtime process.
+     *
+     * @param key The key to mark as not reloadable
+     * @return The updated key
+     * @param <T> The value type of the key
+     * @since 6.0.0
+     */
+    static <T> ConfigKey<T> notReloadable(ConfigKey<T> key) {
+        ((ConfigKey.Mutable) key).setReloadable(false);
         return key;
     }
 
-    static SimpleConfigKey<Boolean> booleanKey(String path, boolean def) {
-        return key(new Bound<>(BOOLEAN, path, def));
+    /**
+     * Creates a new boolean-based {@link ConfigKey} using the given path and default value.
+     *
+     * @param path The path to the value in the config
+     * @param def The default value to use if the value is not present
+     * @return A new boolean-based {@link ConfigKey}
+     * @since 6.0.0
+     */
+    static ConfigKey<Boolean> booleanKey(String path, boolean def) {
+        return key(new BuiltinResolver<>(BOOLEAN, path, def));
     }
 
-    static SimpleConfigKey<String> stringKey(String path, String def) {
-        return key(new Bound<>(STRING, path, def));
+    /**
+     * Creates a new string-based {@link ConfigKey} using the given path and default value.
+     *
+     * @param path The path to the value in the config
+     * @param def The default value to use if the value is not present
+     * @return A new string-based {@link ConfigKey}
+     * @since 6.0.0
+     */
+    static ConfigKey<String> stringKey(String path, String def) {
+        return key(new BuiltinResolver<>(STRING, path, def));
     }
 
-    static SimpleConfigKey<List<String>> stringListKey(String path, List<String> def) {
-        return key(new Bound<>(STRING_LIST, path, def));
+    /**
+     * Creates a new integer-based {@link ConfigKey} using the given path and default value.
+     *
+     * @param path The path to the value in the config
+     * @param def The default value to use if the value is not present
+     * @return A new integer-based {@link ConfigKey}
+     * @since 6.0.0
+     */
+    static ConfigKey<Integer> intKey(String path, int def) {
+        return key(new BuiltinResolver<>(INTEGER, path, def));
     }
 
-    static SimpleConfigKey<String> lowercaseStringKey(String path, String def) {
-        return key(new Bound<>(LOWERCASE_STRING, path, def));
+    /**
+     * Creates a new long-based {@link ConfigKey} using the given path and default value.
+     *
+     * @param path The path to the value in the config
+     * @param def The default value to use if the value is not present
+     * @return A new long-based {@link ConfigKey}
+     * @since 6.0.0
+     */
+    static ConfigKey<Long> longKey(String path, long def) {
+        return key(new BuiltinResolver<>(LONG, path, def));
     }
 
-    static SimpleConfigKey<Map<String, String>> mapKey(String path) {
-        return key(new Bound<>(STRING_MAP, path, null));
+    /**
+     * Creates a new double-based {@link ConfigKey} using the given path and default value.
+     *
+     * @param path The path to the value in the config
+     * @param def The default value to use if the value is not present
+     * @return A new double-based {@link ConfigKey}
+     * @since 6.0.0
+     */
+    static ConfigKey<Double> doubleKey(String path, double def) {
+        return key(new BuiltinResolver<>(DOUBLE, path, def));
+    }
+
+    /**
+     * Creates a new float-based {@link ConfigKey} using the given path and default value.
+     *
+     * @param path The path to the value in the config
+     * @param def The default value to use if the value is not present
+     * @return A new float-based {@link ConfigKey}
+     * @since 6.0.0
+     */
+    static ConfigKey<Float> floatKey(String path, float def) {
+        return key(new BuiltinResolver<>(FLOAT, path, def));
+    }
+
+    /**
+     * Creates a new {@link ConfigKey} for a list of strings.
+     *
+     * @param path The path to the value in the config
+     * @param def The default value to use if the value is not present
+     * @return A new {@link ConfigKey}
+     * @since 6.0.0
+     */
+    static ConfigKey<List<String>> stringListKey(String path, List<String> def) {
+        return key(new BuiltinResolver<>(STRING_LIST, path, def));
+    }
+
+    /**
+     * Creates a new {@link ConfigKey} for a map of strings to strings.
+     *
+     * @param path The path to the value in the config
+     * @return A new {@link ConfigKey}
+     * @since 6.0.0
+     */
+    static ConfigKey<Map<String, String>> mapKey(String path) {
+        return key(new BuiltinResolver<>(STRING_MAP, path, null));
     }
 
     /**
      * Extracts the value from the config.
      *
      * @param adapter the configuration adapter
-     * @param path    the path where the value is
-     * @param def     the default value
+     * @param path the path where the value is
+     * @param def the default value
      * @return the value
+     * @since 6.0.0
      */
     T get(ConfigurationAdapter adapter, String path, T def);
 
@@ -89,20 +188,21 @@ public interface ConfigKeyFactory<T> {
      * A {@link ConfigKeyFactory} bound to a given {@code path}.
      *
      * @param <T> the value type
+     * @since 6.0.0
      */
-    class Bound<T> implements Function<ConfigurationAdapter, T> {
+    class BuiltinResolver<T> implements ConfigResolver<T> {
         private final ConfigKeyFactory<T> factory;
         private final String path;
         private final T def;
 
-        Bound(ConfigKeyFactory<T> factory, String path, T def) {
+        BuiltinResolver(ConfigKeyFactory<T> factory, String path, T def) {
             this.factory = factory;
             this.path = path;
             this.def = def;
         }
 
         @Override
-        public T apply(ConfigurationAdapter adapter) {
+        public T resolve(ConfigurationAdapter adapter) {
             return this.factory.get(adapter, this.path, this.def);
         }
     }

@@ -19,30 +19,34 @@ pluginManagement {
 
 rootProject.name = "Impactor"
 
-// Impactor Loader
-include("loader")
+// Bootstrapper
+include("bootstrap")
 
 // API Components
 include("api:core")
 include("api:commands")
 include("api:config")
 include("api:economy")
-include("api:entities")
-include("api:events")
+include("api:mail")
 include("api:networking")
-include("api:permissions")
+include("api:placeholders")
 include("api:platform")
 include("api:schedulers")
 include("api:storage")
-include("api:text")
 
-// Game Level API
-//include("game:adventure")
-//include("game:items")
-//include("game:nbt")
+// Minecraft API Components
+include("api:minecraft:scoreboards")
+
+// Core Logic
+include("common")
+
+//include("minecraft")
+//include("modded")
 
 // Launching
-include("launchers:fabric")
+//include("launchers:fabric")
+//include("launchers:hytale")
+//include("launchers:hytale:bootstrapper")
 
 fun setupProject(project: String) {
     include(project)

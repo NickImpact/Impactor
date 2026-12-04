@@ -25,6 +25,8 @@
 
 package net.impactdev.impactor.api.storage.connections.flatfile;
 
+import org.jspecify.annotations.NonNull;
+
 import java.io.IOException;
 import java.nio.file.ClosedWatchServiceException;
 import java.nio.file.FileSystem;
@@ -92,9 +94,9 @@ public abstract class FileWatcher implements AutoCloseable {
      * @throws IOException if unable to register a key
      */
     public void registerRecursively(Path root) throws IOException {
-        Files.walkFileTree(root, new SimpleFileVisitor<Path>() {
+        Files.walkFileTree(root, new SimpleFileVisitor<>() {
             @Override
-            public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
+            public @NonNull FileVisitResult preVisitDirectory(@NonNull Path dir, @NonNull BasicFileAttributes attrs) throws IOException {
                 register(dir);
                 return super.preVisitDirectory(dir, attrs);
             }

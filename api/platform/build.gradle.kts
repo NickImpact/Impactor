@@ -2,31 +2,28 @@ plugins {
     id("impactor.base-conventions")
 }
 
+repositories {
+    maven(url = "https://repo.lucko.me")
+}
+
 dependencies {
-    implementation(projects.loader)
     api(projects.api.core)
-    api(projects.api.events)
     api(libs.adventure.api)
 
     // Events
     compileOnly(libs.sponge.events.annotations)
     annotationProcessor(libs.sponge.events.processor)
 
-    // Performance
-    compileOnly(libs.spark)
+    // Math
+    implementation(libs.sponge.math)
+
+    // Permissions + Performance
+    implementation(libs.luckperms)
+    implementation(libs.spark)
 }
 
 val generatedEventSourcesDir = project.file("src/main/generated")
 tasks {
-    register("printSourceDirs") {
-        doLast {
-            sourceSets.forEach { set ->
-                println("Source Set: ${set.name}")
-                println("Java Source Dirs: ${set.java.srcDirs}")
-            }
-        }
-    }
-
     compileJava {
         options.generatedSourceOutputDirectory.set(generatedEventSourcesDir)
         options.compilerArgs.addAll(listOf(

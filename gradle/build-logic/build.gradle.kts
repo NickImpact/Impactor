@@ -13,8 +13,6 @@ repositories {
 
 dependencies {
     implementation(libs.kotlin.jvm)
-    implementation(libs.loom)
-    implementation(libs.architectury)
     implementation(libs.licenser)
     implementation(libs.bundles.blossom)
     implementation(libs.shadow)

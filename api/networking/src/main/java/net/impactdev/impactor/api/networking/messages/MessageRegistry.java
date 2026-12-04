@@ -2,26 +2,62 @@ package net.impactdev.impactor.api.networking.messages;
 
 import net.kyori.adventure.key.Key;
 
-public interface MessageRegistry {
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ *
+ *
+ * @since 6.0.0
+ */
+public class MessageRegistry {
+
+    protected final Map<Key, Message.Codec<?>> codecs = new HashMap<>();
+    protected final Map<Key, Message.Processor<?>> processors = new HashMap<>();
 
     /**
-     * Registers a message using the given key, binding the given codec to aid in message encoding and decoding.
      *
-     * @param key   The key for the message typing
-     * @param codec The codec responsible for encoding and decoding a message
+     *
+     * @param key
+     * @return
      * @since 6.0.0
      */
-    <M extends Message> void register(Key key, MessageCodec<M> codec);
+    public Message.Codec<?> codec(Key key) {
+        return this.codecs.get(key);
+    }
 
     /**
-     * Locates and provides the codec which matches the given key.
      *
-     * @param key The key mapped to a particular codec
-     * @param <M> The message type
-     * @return The codec mapped to the given key
-     * @throws IllegalArgumentException If the key provided does not match an entry within the registry
+     *
+     * @param key
+     * @return
      * @since 6.0.0
      */
-    <M extends Message> MessageCodec<M> codec(Key key);
+    public Message.Processor<?> processor(Key key) {
+        return this.processors.get(key);
+    }
+
+    /**
+     *
+     *
+     * @since 6.0.0
+     */
+    public static final class Mutable extends MessageRegistry {
+
+        /**
+         *
+         *
+         * @param key
+         * @param codec
+         * @param processor
+         * @param <M>
+         * @since 6.0.0
+         */
+        public <M extends Message> void register(Key key, Message.Codec<M> codec, Message.Processor<M> processor) {
+            this.codecs.put(key, codec);
+            this.processors.put(key, processor);
+        }
+
+    }
 
 }

@@ -8,7 +8,8 @@ plugins {
 version = moduleVersion()
 
 dependencies {
-    implementation(projects.loader)
+    // Bootstrapping
+    api(projects.bootstrap)
 
     // Adventure / Kyori
     api(libs.adventure.api)
@@ -24,8 +25,8 @@ dependencies {
     // Caffeine
     api(libs.caffeine.core)
 
-    // Logging
-    api(libs.log4j.api)
+    // Utility
+    implementation(libs.apache.commons.lang3)
 
     // JUnit Testing
     testImplementation(libs.bundles.log4j)

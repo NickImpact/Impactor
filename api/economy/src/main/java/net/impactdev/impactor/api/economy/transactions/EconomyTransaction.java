@@ -1,7 +1,7 @@
 /*
  * This file is part of Impactor, licensed under the MIT License (MIT).
  *
- * Copyright (c) 2018-2022 NickImpact
+ * Copyright (c) 2018-2025 NickImpact
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -27,16 +27,23 @@ package net.impactdev.impactor.api.economy.transactions;
 
 import net.impactdev.impactor.api.economy.accounts.Account;
 import net.impactdev.impactor.api.economy.currency.Currency;
-import net.impactdev.impactor.api.economy.transactions.details.TransactionResult;
-import net.impactdev.impactor.api.economy.transactions.details.TransactionSource;
-import net.impactdev.impactor.api.economy.transactions.details.TransactionType;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 public interface EconomyTransaction {
+
+    /**
+     * Specifies the unique ID crafted for this particular transaction
+     *
+     * @return The unique ID of the transaction
+     * @since 6.0.0
+     */
+    UUID uuid();
 
     /**
      * Specifies the currency used in the transaction.
@@ -44,17 +51,23 @@ public interface EconomyTransaction {
      * @return The currency used in the transaction
      * @since 6.0.0
      */
-    @NotNull
     Currency currency();
 
     /**
-     * Specifies the account the transaction was run against.
+     * Specifies the account which requested the transaction.
      *
-     * @return The account the transaction was run against
+     * @return The account that started the transaction
      * @since 6.0.0
      */
-    @NotNull
-    Account account();
+    Optional<Account> source();
+
+    /**
+     * Specifies the account the transaction was applied to
+     *
+     * @return The account the transaction was applied to
+     * @since 6.0.0
+     */
+    Account target();
 
     /**
      * Specifies the amount of money this transaction worked against. In the case of
@@ -63,24 +76,14 @@ public interface EconomyTransaction {
      * @return The amount of money processed by the transaction
      * @since 6.0.0
      */
-    @NotNull
     BigDecimal amount();
-
-    /**
-     * Details the sources of currency across the account that satisfied the transaction. If the
-     * transaction is to fail, this should be an empty list as to best describe the result.
-     *
-     * @return The list of transaction sources
-     * @since 6.0.0
-     */
-    List<TransactionSource> sources();
 
     /**
      * Specifies the type of operation this transaction represents
      *
      * @return The type of transaction
+     * @since 6.0.0
      */
-    @NotNull
     TransactionType type();
 
     /**
@@ -88,8 +91,8 @@ public interface EconomyTransaction {
      * if the transaction was successful, or why it failed.
      *
      * @return The result of the transaction
+     * @since 6.0.0
      */
-    @NotNull
     TransactionResult result();
 
     /**
@@ -97,8 +100,8 @@ public interface EconomyTransaction {
      * which may wish to keep track of transactions performed on an account.
      *
      * @return The instant this transaction occurred
+     * @since 6.0.0
      */
-    @NotNull
     Instant timestamp();
 
     /**
@@ -106,33 +109,29 @@ public interface EconomyTransaction {
      * result will ensure this method returns false.
      *
      * @return <code>true</code> if successful, <code>false</code> otherwise
+     * @since 6.0.0
      */
     default boolean successful() {
         return this.result() == TransactionResult.SUCCESS;
     }
 
     /**
-     * Attempts to cast this transaction down to its Transfer typing. Should the
-     * type of transaction not be caused by a transfer, this will fail exceptionally.
+     * Attempts to roll back this transaction to the moment before it occurred, assuming the transaction
+     * was actually successful and processed.
      *
-     * @return The transaction cast to a Transfer transaction
+     * @return
+     * @since 6.0.0
      */
-    default Transfer asTransfer() {
-        if(this.type() == TransactionType.TRANSFER) {
-            return (Transfer) this;
+    default CompletableFuture<EconomyTransaction> rollback() {
+        if (this.successful()) {
+            BigDecimal amount = this.amount();
+            TransactionType type = switch(this.type()) {
+                case WITHDRAW -> TransactionType.DEPOSIT;
+                case DEPOSIT -> TransactionType.WITHDRAW;
+                default -> this.type();
+            };
         }
 
-        throw new IllegalStateException("Transaction not a transfer");
-    }
-
-    interface Transfer extends EconomyTransaction {
-
-        /**
-         * Specifies the recipient of funds performed by a transaction.
-         *
-         * @return The recipient
-         */
-        Account recipient();
-
+        return null;
     }
 }

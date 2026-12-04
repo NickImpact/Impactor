@@ -1,0 +1,7 @@
+{
+  "parent": "mixins.impactor.modded.parent",
+  "package": "net.impactdev.impactor.modded.mixin",
+  "mixins": [
+    "minecraft.commands.CommandSourceStackMixin"
+  ]
+}

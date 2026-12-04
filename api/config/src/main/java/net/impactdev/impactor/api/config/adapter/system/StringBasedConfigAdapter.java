@@ -27,16 +27,11 @@ package net.impactdev.impactor.api.config.adapter.system;
 
 import com.google.common.base.Splitter;
 import net.impactdev.impactor.api.config.adapter.ConfigurationAdapter;
-import net.impactdev.impactor.api.core.annotations.DesignBasedOn;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
 
-@DesignBasedOn(
-        github = "https://github.com/LuckPerms/LuckPerms/tree/master",
-        license = "https://github.com/LuckPerms/LuckPerms/blob/master/LICENSE.txt"
-)
 public abstract class StringBasedConfigAdapter implements ConfigurationAdapter {
 
     private static final Splitter LIST_SPLITTER = Splitter.on(',');

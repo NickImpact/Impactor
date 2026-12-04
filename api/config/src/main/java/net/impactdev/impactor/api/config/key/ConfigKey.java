@@ -26,39 +26,60 @@
 package net.impactdev.impactor.api.config.key;
 
 import net.impactdev.impactor.api.config.adapter.ConfigurationAdapter;
-import net.impactdev.impactor.api.core.annotations.DesignBasedOn;
 
 /**
  * Represents a key in the configuration.
  *
  * @param <T> the value type
+ * @since 5.0.0
  */
-@DesignBasedOn(
-        github = "https://github.com/LuckPerms/LuckPerms/tree/master",
-        license = "https://github.com/LuckPerms/LuckPerms/blob/master/LICENSE.txt"
-)
-public interface ConfigKey<T> {
-
-    /**
-     * Gets the position of this key within the keys enum.
-     *
-     * @return the position
-     */
-    int ordinal();
-
-    /**
-     * Gets if the config key can be reloaded.
-     *
-     * @return the if the key can be reloaded
-     */
-    boolean reloadable();
+public sealed interface ConfigKey<T> permits ConfigKeyImpl {
 
     /**
      * Resolves and returns the value mapped to this key using the given config instance.
      *
      * @param adapter the config adapter instance
      * @return the value mapped to this key
+     * @since 5.0.0
      */
     T get(ConfigurationAdapter adapter);
+
+    /**
+     * Resolves the mapped ordinal index of this key. This is assigned when keys are mapped
+     * to a host {@link net.impactdev.impactor.api.config.KeyedConfiguration}, and is used
+     * to resolve values in an O(1) manner.
+     *
+     * @return The ordinal index of this key
+     * @since 5.0.0
+     */
+    int ordinal();
+
+    /**
+     * Specifies whether the value of this key can be reloaded from the configuration during the
+     * runtime environment.
+     *
+     * @return <code>true</code> if the value can be reloaded, <code>false</code> otherwise.
+     * @since 5.0.0
+     */
+    boolean reloadable();
+
+    interface Mutable {
+
+        /**
+         *
+         *
+         * @param reloadable The reloadable state to set for this key
+         * @since 6.0.0
+         */
+        void setReloadable(boolean reloadable);
+
+        /**
+         *
+         * @param ordinal The ordinal index to assign to this key
+         * @since 6.0.0
+         */
+        void setOrdinal(int ordinal);
+
+    }
 
 }

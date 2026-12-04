@@ -25,14 +25,18 @@
 
 package net.impactdev.impactor.api.networking.messages;
 
-import net.impactdev.impactor.api.networking.Messenger;
-import net.impactdev.impactor.api.networking.response.ErrorCode;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import net.impactdev.impactor.api.core.json.JObject;
+import net.impactdev.impactor.bootstrap.PrettyPrinter;
+import net.impactdev.impactor.api.networking.messengers.Messenger;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
 
-import java.time.Duration;
-import java.util.Optional;
+import java.time.Instant;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 
 /**
  * Represents a message that can be sent via a {@link Messenger}. Messages are expected
@@ -41,15 +45,7 @@ import java.util.UUID;
  *
  * @since 6.0.0
  */
-public interface Message {
-
-    /**
-     * Specifies an identifying key that denotes the type of message being handled to processors.
-     *
-     * @return The key indicating the type of message being relayed
-     * @since 6.0.0
-     */
-    Key key();
+public interface Message extends PrettyPrinter.IPrettyPrintable {
 
     /**
      * Specifies the unique ID associated with this message.
@@ -59,79 +55,123 @@ public interface Message {
      * @return The unique ID of this message
      * @since 6.0.0
      */
-    @NotNull UUID id();
+    @NotNull UUID uuid();
 
     /**
-     * A type of message used to indicate a stateful response is necessary to ensure synchronization is maintained.
+     * Specifies an identifying key that denotes the type of message being handled to processors.
      *
-     * <br><br>
-     * <p>For example, lets say we have a scenario where two servers act against the same database. Conveniently,
-     * both servers fire a request to act on the same point of data. The question now becomes, which goes first,
-     * and depending on that result, should the second request still apply?</p>
-     * <br>
-     * <p>In essence, request messages are the primary root for evaluation, and are built around a response message
-     * which details the actual result of the request. </p>
-     *
+     * @return The key indicating the type of message being relayed
      * @since 6.0.0
      */
-    interface Request extends Message {
-
-        /**
-         * Specifies the type of response message this request expects from the responding networking service.
-         *
-         * @return The type of response this message awaits
-         * @since 6.0.0
-         */
-        Class<? extends Response> awaits();
-
-    }
+    @NotNull Key key();
 
     /**
-     * A type of message built from a request. These messages are to be handled only by the responding service,
-     * and are used to indicate how a particular request performed.
+     * Indicates when this message was created.
+     *
+     * @return The timestamp of when this message was created
+     * @since 6.0.0
+     */
+    @NotNull Instant timestamp();
+
+    /**
+     * Represents a special type of message meant to be sent in response to another message. The message
+     * should always indicate which request spawned the particular message to ensure proper message flow.
      *
      * @since 6.0.0
      */
     interface Response extends Message {
 
         /**
-         * Represents the UUID of the request message which spawned this response. This is essential for ensuring
-         * receiving services process a response accordingly, ensuring the response received lines up with an awaiting
-         * request.
+         * Represents the unique ID of the request this response was generated for.
          *
-         * @return The UUID of the spawning request
+         * @return The unique ID of the request
          * @since 6.0.0
          */
         UUID request();
 
-        /**
-         * Specifies the duration of time it took for the response to be crafted and relayed back to the requesting
-         * service.
-         *
-         * @return The duration of the response evaluation
-         * @since 6.0.0
-         */
-        Duration duration();
+    }
+
+    /**
+     * Responsible for processing an incoming message as it has been received by the established
+     * {@link MessageConsumer}.
+     *
+     * @param <M> The type of message being processed
+     * @since 6.0.0
+     */
+    @FunctionalInterface
+    interface Processor<M extends Message> {
 
         /**
-         * Details if the request processed was evaluated successfully or was blocked. This comes down to an
-         * implementation detail on the handler, rather than the message processor itself.
+         * Responsible for processing a message as provided by the incoming message consumer.
          *
-         * @return Indicates if the message was successful.
+         * @param message The message to process
          * @since 6.0.0
          */
-        boolean successful();
+        void process(@NotNull M message);
+    }
+
+    /**
+     *
+     *
+     * @param <M>
+     * @since 6.0.0
+     */
+    abstract class Codec<M extends Message> {
 
         /**
-         * An optionally provided error code, providing details on why a particular message might have failed
-         * to process properly. It's expected that if an error is provided, the message itself will also be marked
-         * unsuccessful.
          *
-         * @return An optionally wrapped error code, if any were captured
+         * @param decoded
+         * @return
          * @since 6.0.0
          */
-        Optional<ErrorCode> error();
+        public @NotNull JsonElement encode(@NotNull M decoded) {
+            var json = new JObject()
+                    .add("key", decoded.key().asString())
+                    .add("uuid", decoded.uuid().toString())
+                    .add("timestamp", decoded.timestamp().toString());
 
+            if (decoded instanceof Response response) {
+                json.add("", response.request().toString());
+            }
+
+            return json.add("payload", this.encode$payload(decoded)).toJson();
+        }
+
+        /**
+         *
+         * @param payload
+         * @return
+         * @since 6.0.0
+         */
+        protected abstract @NotNull JsonElement encode$payload(@NotNull M payload);
+
+        /**
+         *
+         * @param uuid
+         * @param timestamp
+         * @param payload
+         * @return
+         * @since 6.0.0
+         */
+        public abstract @NotNull M decode(UUID uuid, Instant timestamp, @NotNull JsonObject payload);
+
+        /**
+         *
+         * @param payload
+         * @param key
+         * @param transformer
+         * @return
+         * @param <T>
+         * @since 6.0.0
+         */
+        protected <T> T decode$element(JsonObject payload, String key, Function<JsonElement, T> transformer) {
+            var element = payload.get(key);
+            if (element == null) {
+                throw new IllegalArgumentException("JSON lacking requested field: " + key);
+            }
+
+            return transformer.apply(element);
+        }
     }
 
 }

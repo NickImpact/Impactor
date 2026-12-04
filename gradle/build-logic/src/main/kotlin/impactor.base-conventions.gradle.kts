@@ -5,8 +5,6 @@ plugins {
     kotlin("jvm")
 
     id("org.cadixdev.licenser")
-    id("net.kyori.indra")
-    id("net.kyori.indra.git")
 }
 
 version = writeVersion(true)
@@ -22,16 +20,11 @@ repositories {
     maven("https://s01.oss.sonatype.org/content/repositories/snapshots") {
         name = "Sonatype 01 Snapshots"
     }
-}
-
-val bundle = configurations.create("bundle")
-bundle.isCanBeConsumed = false
-bundle.isCanBeResolved = true
-
-indra {
-    javaVersions {
-        minimumToolchain(21)
-        target(21)
+    maven(uri("https://repo.lucko.me")) {
+        name = "Lucko API"
+        content {
+            includeModule("me.lucko", "spark-api")
+        }
     }
 }
 

@@ -25,7 +25,6 @@
 
 package net.impactdev.impactor.api.config.adapter.system;
 
-import net.impactdev.impactor.api.core.annotations.DesignBasedOn;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
@@ -33,10 +32,6 @@ import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-@DesignBasedOn(
-        github = "https://github.com/LuckPerms/LuckPerms/tree/master",
-        license = "https://github.com/LuckPerms/LuckPerms/blob/master/LICENSE.txt"
-)
 public final class EnvironmentVariableConfigAdapter extends StringBasedConfigAdapter {
     private static final Pattern PREFIX = Pattern.compile("_$");
 

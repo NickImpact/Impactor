@@ -28,7 +28,6 @@ package net.impactdev.impactor.api.config.adapter.configurate;
 import com.google.common.base.Splitter;
 import io.leangen.geantyref.TypeToken;
 import net.impactdev.impactor.api.config.adapter.ConfigurationAdapter;
-import net.impactdev.impactor.api.core.annotations.DesignBasedOn;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
@@ -50,10 +49,6 @@ import java.util.stream.Collectors;
  *
  * @since 6.0.0
  */
-@DesignBasedOn(
-        github = "https://github.com/LuckPerms/LuckPerms/tree/master",
-        license = "https://github.com/LuckPerms/LuckPerms/blob/master/LICENSE.txt"
-)
 public abstract class ConfigurateConfigAdapter implements ConfigurationAdapter {
 
     private final Path path;
@@ -80,6 +75,7 @@ public abstract class ConfigurateConfigAdapter implements ConfigurationAdapter {
      */
     public ConfigurateConfigAdapter(final @NotNull Path path, final @Nullable Supplier<InputStream> supplier) {
         this.path = path;
+        this.createConfigIfNecessary(supplier);
         this.reload();
     }
 
@@ -91,7 +87,9 @@ public abstract class ConfigurateConfigAdapter implements ConfigurationAdapter {
                 this.createDirectoriesIfNotExists(this.path.getParent());
 
                 if (supplier != null) {
-                    Files.copy(supplier.get(), this.path);
+                    try (var stream = supplier.get()) {
+                        Files.copy(stream, this.path);
+                    }
                 } else {
                     Files.createFile(this.path);
                 }

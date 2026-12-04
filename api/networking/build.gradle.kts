@@ -4,11 +4,12 @@ plugins {
 }
 
 dependencies {
+    // Core
     api(projects.api.core)
     api(projects.api.schedulers)
 
     annotationProcessor(libs.google.auto.service)
 
-    implementation(libs.adventure.serializers.plain)
-    compileOnly(libs.networking.jedis)
+    // Implementations
+    implementation(libs.networking.jedis)
 }

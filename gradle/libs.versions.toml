@@ -1,12 +1,12 @@
 [plugins]
 versions = { id = "com.github.ben-manes.versions", version = "0.51.0" }
+sponge-eventgen = { id = "org.spongepowered.gradle.event-impl-gen", version = "7.1.0" }
+fabric-loom = { id = "fabric-loom", version = "1.11-SNAPSHOT" }
 
 [versions]
 # Plugins
 minotaur = "2.+"
 blossom = "2.1.0"
-loom = "1.6-SNAPSHOT"
-architectury-plugin = "3.4-SNAPSHOT"
 licenser = "0.6.1"
 shadow = "8.1.1"
 idea-ext = "1.1.7"
@@ -15,12 +15,12 @@ indra = "3.1.3"
 neo-moddev = "1.0.11"
 
 # Languages
-kotlin = "1.7.10"
+kotlin = "2.2.20"
 
 # Game Level Dependencies
 minecraft = "1.21"
-fabric-api = "0.100.8"
-fabric-loader = "0.16.0"
+fabric-api = "0.116.4+1.21.1"
+fabric-loader = "0.18.2"
 
 # Integration
 guice = "7.0.0"
@@ -33,14 +33,15 @@ maven-artifacts = "3.9.6"
 jetbrains-annotations = "26.0.1"
 
 # Adventure
-adventure = "4.18.0"
+adventure = "5.0.0"
 adventure-ansi = "1.1.1"
-adventure-platform = "4.3.3"
+adventure-platform = "6.0.0"
 
 # Cloud
-cloud = "2.0.0-beta.9"
+cloud = "2.0.0"
+cloud-brigadier = "2.0.0-beta.14"
 cloud-annotations = "2.0.0-rc.2"
-cloud-processors = "1.0.0-beta.3"
+cloud-processors = "1.0.0-rc.1"
 
 # Networking
 jedis = "5.1.3"
@@ -59,17 +60,26 @@ flyway = "11.2.0"
 # UI
 gooeylibs = "3.1.0-1.21.1-SNAPSHOT"
 
+# Luck
+luckperms = "5.4"
+spark = "0.1-SNAPSHOT"
+jar-relocator = "1.7"
+
 # Utility
 caffeine = "3.1.8"
 configurate = "4.1.2"
 sponge-math = "2.0.1"
-jar-relocator = "1.7"
 sponge-event-gen = "8.0.0"
-spark = "0.1-SNAPSHOT"
+molang = "1.1.20"
+okhttp = "4.12.0"
+apache-commons = "3.14.0"
 
 # Mixins
 mixin = "0.13.4+mixin.0.8.5"
 mixinExtras = "0.4.1"
+
+# Logging
+slf4j = "2.0.9"
 
 # Unit Testing
 junit = "5.10.3"
@@ -81,7 +91,12 @@ mockito = "5.12.0"
 minecraft = { group = "com.mojang", name = "minecraft", version.ref = "minecraft" }
 
 # Fabric
+fabric-bom = { group = "net.fabricmc.fabric-api", name = "fabric-api-bom", version.ref = "fabric-api" }
 fabric-loader = { group = "net.fabricmc", name = "fabric-loader", version.ref = "fabric-loader" }
+fabric-base = { group = "net.fabricmc.fabric-api", name = "fabric-api-base" }
+fabric-commands = { group = "net.fabricmc.fabric-api", name = "fabric-command-api-v2" }
+fabric-lifecycle = { group = "net.fabricmc.fabric-api", name = "fabric-lifecycle-events-v1" }
+fabric-networking = { group = "net.fabricmc.fabric-api", name = "fabric-networking-api-v1" }
 
 # Adventure / Kyori
 adventure-api = { group = "net.kyori", name = "adventure-api", version.ref = "adventure" }
@@ -93,12 +108,15 @@ adventure-serializers-gson = { group = "net.kyori", name = "adventure-text-seria
 adventure-serializers-plain = { group = "net.kyori", name = "adventure-text-serializer-plain", version.ref = "adventure" }
 adventure-serializers-ansi = { group = "net.kyori", name = "adventure-text-serializer-ansi", version.ref = "adventure-ansi" }
 adventure-platform-api = { group = "net.kyori", name = "adventure-platform-api", version.ref = "adventure-platform" }
+adventure-platform-modded = { group = "net.kyori", name = "adventure-platform-mod-shared", version.ref = "adventure-platform" }
 
 # Cloud
 cloud-core = { group = "org.incendo", name = "cloud-core", version.ref = "cloud" }
 cloud-annotations = { group = "org.incendo", name = "cloud-annotations", version.ref = "cloud-annotations" }
-cloud-brigadier = { group = "org.incendo", name = "cloud-brigadier", version.ref = "cloud" }
+cloud-brigadier = { group = "org.incendo", name = "cloud-brigadier", version.ref = "cloud-brigadier" }
 cloud-confirmations = { group = "org.incendo", name = "cloud-processors-confirmation", version.ref = "cloud-processors" }
+cloud-cooldowns = { group = "org.incendo", name = "cloud-processors-cooldown", version.ref = "cloud-processors" }
+cloud-requirements = { group = "org.incendo", name = "cloud-processors-requirements", version.ref = "cloud-processors" }
 
 cloud-minecraftExtras = { group = "org.incendo", name = "cloud-minecraft-extras", version.ref = "cloud" }
 cloud-fabric = { group = "org.incendo", name = "cloud-fabric", version.ref = "cloud" }
@@ -116,8 +134,6 @@ jetbrains-annotations = { group = "org.jetbrains", name = "annotations", version
 # Build Logic
 kotlin-jvm = { group = "org.jetbrains.kotlin.jvm", name = "org.jetbrains.kotlin.jvm.gradle.plugin", version.ref = "kotlin" }
 indra = { group = "net.kyori", name = "indra-common", version.ref = "indra" }
-loom = { group = "dev.architectury", name = "architectury-loom", version.ref = "loom" }
-architectury = { group = "architectury-plugin", name = "architectury-plugin.gradle.plugin", version.ref = "architectury-plugin" }
 shadow = { group = "com.github.johnrengelman", name = "shadow", version.ref = "shadow" }
 minotaur = { group = "com.modrinth.minotaur", name = "Minotaur", version.ref = "minotaur" }
 blossom = { group = "net.kyori", name = "blossom", version.ref = "blossom" }
@@ -142,6 +158,11 @@ flyway-core = { group = "org.flywaydb", name = "flyway-core", version.ref = "fly
 # UI
 gooeylibs = { group = "ca.landonjw.gooeylibs", name = "api", version.ref = "gooeylibs" }
 
+# Luck
+luckperms = { group = "net.luckperms", name = "api", version.ref = "luckperms" }
+spark = { group = "me.lucko", name = "spark-api", version.ref = "spark" }
+lucko-relocator = { group = "me.lucko", name = "jar-relocator", version.ref = "jar-relocator" }
+
 # Mixins
 mixins-base = { group = "net.fabricmc", name = "sponge-mixin", version.ref = "mixin" }
 mixins-extras = { group = "io.github.llamalad7", name = "mixinextras-common", version.ref = "mixinExtras" }
@@ -150,16 +171,21 @@ mixins-extras = { group = "io.github.llamalad7", name = "mixinextras-common", ve
 caffeine-core = { group = "com.github.ben-manes.caffeine", name = "caffeine", version.ref = "caffeine" }
 caffeine-extensions-guava = { group = "com.github.ben-manes.caffeine", name = "guava", version.ref = "caffeine" }
 sponge-math = { group = "org.spongepowered", name = "math", version.ref = "sponge-math" }
-lucko-relocator = { group = "me.lucko", name = "jar-relocator", version.ref = "jar-relocator" }
 sponge-events-processor = { group = "org.spongepowered", name = "event-impl-gen", version.ref = "sponge-event-gen" }
 sponge-events-annotations = { group = "org.spongepowered", name = "event-impl-gen-annotations", version.ref = "sponge-event-gen" }
-spark = { group = "me.lucko", name = "spark-api", version.ref = "spark" }
+molang = { group = "com.bedrockk", name = "molang", version.ref = "molang" }
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+apache-commons-lang3 = { group = "org.apache.commons", name = "commons-lang3", version.ref = "apache-commons" }
 
 # Configurate
 configurate-core = { group = "org.spongepowered", name = "configurate-core", version.ref = "configurate" }
 configurate-gson = { group = "org.spongepowered", name = "configurate-gson", version.ref = "configurate" }
 configurate-hocon = { group = "org.spongepowered", name = "configurate-hocon", version.ref = "configurate" }
 configurate-yaml = { group = "org.spongepowered", name = "configurate-yaml", version.ref = "configurate" }
+
+# Logging
+slf4j-api = { group = "org.slf4j", name = "slf4j-api", version.ref = "slf4j" }
+slf4j-simple = { group = "org.slf4j", name = "slf4j-simple", version.ref = "slf4j" }
 
 # Unit Testing
 junit-api = { group = "org.junit.jupiter", name = "junit-jupiter-api", version.ref = "junit" }
@@ -173,7 +199,8 @@ mockito-core = { group = "org.mockito", name = "mockito-core", version.ref = "mo
 configurate = ["configurate-core", "configurate-gson", "configurate-hocon", "configurate-yaml"]
 blossom = ["blossom", "idea-ext"]
 adventure = ["adventure-api", "adventure-key", "adventure-nbt", "adventure-minimessage"]
-cloud-base = ["cloud-core", "cloud-annotations", "cloud-brigadier", "cloud-confirmations"]
+cloud-base = ["cloud-core", "cloud-annotations", "cloud-brigadier", "cloud-confirmations", "cloud-cooldowns", "cloud-requirements" ]
 cloud-fabric = ["cloud-minecraftExtras", "cloud-fabric"]
 log4j = ["log4j-api", "log4j-core"]
 mixins = ["mixins-base", "mixins-extras"]
+fabric = ["fabric-base", "fabric-commands", "fabric-lifecycle", "fabric-networking"]

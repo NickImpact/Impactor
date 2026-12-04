@@ -28,6 +28,8 @@ package net.impactdev.impactor.api.schedulers;
 /**
  * Represents a task scheduled by a registered {@link Scheduler}. This is primarily
  * available to allow listeners to cancel scheduled tasks as desired.
+ *
+ * @since 6.0.0
  */
 @FunctionalInterface
 public interface ScheduledTask {
@@ -35,6 +37,8 @@ public interface ScheduledTask {
     /**
      * Cancels the task from executing further. In the event the task is running, cancellation
      * will not attempt to interrupt the current execution.
+     *
+     * @since 6.0.0
      */
     void cancel();
 

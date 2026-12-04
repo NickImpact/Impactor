@@ -25,16 +25,13 @@
 
 package net.impactdev.impactor.api.storage;
 
-import net.impactdev.impactor.api.storage.StorageMetadata;
-
-import java.util.concurrent.CompletableFuture;
-
 public interface Storage {
 
     /**
-     * Initializes the storage, running all necessary needs in order to get the storage up and running.
+     * Initializes the storage, running all necessary needs to get the storage up and running.
      *
      * @throws Exception If anything causes the storage system to fail to initialize
+     * @since 6.0.0
      */
     void init() throws Exception;
 
@@ -43,15 +40,8 @@ public interface Storage {
      * as necessary.
      *
      * @throws Exception If anything causes the storage system to fail during shutdown
+     * @since 6.0.0
      */
     void shutdown() throws Exception;
-
-    /**
-     * Returns a set of metadata describing the current state of the storage system.
-     *
-     * @return A future returning the metadata as it becomes available
-     * @throws Exception If collecting metadata information were to fail
-     */
-    CompletableFuture<StorageMetadata> metadata() throws Exception;
 
 }

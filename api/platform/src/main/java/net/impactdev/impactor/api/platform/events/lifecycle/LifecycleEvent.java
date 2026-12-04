@@ -25,14 +25,18 @@
 
 package net.impactdev.impactor.api.platform.events.lifecycle;
 
+import net.impactdev.impactor.api.platform.audience.Server;
 import net.impactdev.impactor.api.platform.Platform;
-import net.impactdev.impactor.api.platform.Server;
 import org.spongepowered.eventgen.annotations.GenerateFactoryMethod;
+import org.spongepowered.eventgen.annotations.NoFactoryMethod;
 
 /**
  * Represents an event in which aspects of the server lifecycle occur. For instance, this should include
  * mod construction time, as well as lifecycle instances such as the server starting up and shutting down.
+ *
+ * @since 6.0.0
  */
+@NoFactoryMethod
 public interface LifecycleEvent {
 
     /**
@@ -40,6 +44,7 @@ public interface LifecycleEvent {
      * about the server, such as its mod loader and implementation details.
      *
      * @return The platform of the mod loading instance
+     * @since 6.0.0
      */
     Platform platform();
 
@@ -49,6 +54,8 @@ public interface LifecycleEvent {
      *
      * <p>This event is typically where you should perform standard pre-init logic that should be complete
      * before the server has been opened.</p>
+     *
+     * @since 6.0.0
      */
     @GenerateFactoryMethod
     interface ServerStarting extends LifecycleEvent {
@@ -57,15 +64,18 @@ public interface LifecycleEvent {
          * A mirror to the server instance.
          *
          * @return The server
+         * @since 6.0.0
          */
         Server server();
 
     }
 
     /**
+     * Represents the event where the server has completed startup. At this point, the server is fully operational.
+     * Use this event over starting only when you need to absolutely delay certain startup requirements until
+     * the last opportunity.
      *
-     *
-     *
+     * @since 6.0.0
      */
     @GenerateFactoryMethod
     interface ServerStarted extends LifecycleEvent {
@@ -74,4 +84,21 @@ public interface LifecycleEvent {
 
     }
 
+    /**
+     * Represents the event fired when the server has begun shutting down. This event should be where listeners
+     * perform cleanup logic as necessary.
+     *
+     * @since 6.0.0
+     */
+    @GenerateFactoryMethod
+    interface ServerShuttingDown extends LifecycleEvent {
+
+        /**
+         *
+         * @return
+         * @since 6.0.0
+         */
+        Server server();
+
+    }
 }

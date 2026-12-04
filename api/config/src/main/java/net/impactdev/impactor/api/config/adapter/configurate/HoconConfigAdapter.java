@@ -25,7 +25,6 @@
 
 package net.impactdev.impactor.api.config.adapter.configurate;
 
-import net.impactdev.impactor.api.core.annotations.DesignBasedOn;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
@@ -36,10 +35,6 @@ import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.function.Supplier;
 
-@DesignBasedOn(
-        github = "https://github.com/LuckPerms/LuckPerms/tree/master",
-        license = "https://github.com/LuckPerms/LuckPerms/blob/master/LICENSE.txt"
-)
 public final class HoconConfigAdapter extends ConfigurateConfigAdapter {
 
     public HoconConfigAdapter(Path path) {

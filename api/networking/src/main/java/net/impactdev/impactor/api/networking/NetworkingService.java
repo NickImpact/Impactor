@@ -25,45 +25,46 @@
 
 package net.impactdev.impactor.api.networking;
 
+import net.impactdev.impactor.api.core.Service;
+import net.impactdev.impactor.api.networking.messages.Message;
 import net.impactdev.impactor.api.networking.messages.MessageConsumer;
 import net.impactdev.impactor.api.networking.messages.MessageRegistry;
+import net.impactdev.impactor.api.networking.messengers.Messenger;
 
 /**
  * A networking service represents the way aspects of code can communicate across a networking connection.
  *
  * @since 6.0.0
  */
-public interface NetworkingService {
+public interface NetworkingService extends Service {
 
     /**
-     * Indicates the messenger responsible for the publishing of messages across the networking service.
+     * Establishes a registry of messages that this networking service is capable of processing. If a
+     * message is received that is not within this registry, it should be ignored by the consumer.
      *
-     * @return The networking service's messenger
-     * @since 6.0.0
-     */
-    Messenger messenger();
-
-    /**
-     * Represents the consumer responsible for processing inbound messages received by the {@link Messenger}.
-     *
-     * @return The inbound message consumer
-     * @since 6.0.0
-     */
-    MessageConsumer consumer();
-
-    /**
-     * Represents the registry of all possible messages that can occur through a networking service.
-     *
-     * @return A registry of different message types
+     * @return The registry of messages processed by this networking service.
      * @since 6.0.0
      */
     MessageRegistry registry();
 
     /**
-     * Responsible for gracefully shutting down the networking service.
+     * Represents the inbound message processor. This system is responsible for decoding messages
+     * as necessary, and invoking the respective {@link Message.Processor} registered for the
+     * decoded message.
      *
+     * @return The consumer responsible for processing inbound messages.
      * @since 6.0.0
      */
-    void shutdown();
+    MessageConsumer consumer();
+
+    /**
+     * Indicates the messenger responsible for the publishing of messages across the networking service.
+     * Messengers are meant to be message agnostic and do not care what is given to them. Their role is simply
+     * to relay any outbound message to the proper channels.
+     *
+     * @return The networking service's messenger
+     * @since 6.0.0
+     */
+    Messenger messenger();
 
 }

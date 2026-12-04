@@ -25,8 +25,11 @@
 
 package net.impactdev.impactor.api.storage.connections;
 
-import net.impactdev.impactor.api.storage.StorageMetadata;
-
+/**
+ *
+ *
+ * @since 6.0.0
+ */
 public interface StorageConnection {
 
     String name();
@@ -34,7 +37,5 @@ public interface StorageConnection {
     void init() throws Exception;
 
     void shutdown() throws Exception;
-
-    StorageMetadata metadata() throws Exception;
 
 }

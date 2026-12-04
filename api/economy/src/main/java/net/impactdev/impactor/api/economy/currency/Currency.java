@@ -1,7 +1,7 @@
 /*
  * This file is part of Impactor, licensed under the MIT License (MIT).
  *
- * Copyright (c) 2018-2022 NickImpact
+ * Copyright (c) 2018-2025 NickImpact
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -27,23 +27,18 @@ package net.impactdev.impactor.api.economy.currency;
 
 import com.google.common.base.Strings;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
-import net.impactdev.impactor.api.core.ServiceProvider;
 import net.impactdev.impactor.api.economy.accounts.Account;
-import net.impactdev.impactor.api.economy.accounts.banks.Bank;
-import net.impactdev.impactor.api.economy.currency.aspects.Banking;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
-import java.util.function.Consumer;
 
 import static net.kyori.adventure.text.Component.text;
 
@@ -55,16 +50,9 @@ import static net.kyori.adventure.text.Component.text;
  */
 public interface Currency {
 
-    record Naming(Component singular, Component plural) {
-        Component resolve(final @NotNull BigDecimal amount) {
-            boolean singular = amount.compareTo(BigDecimal.ONE) == 0;
-            return singular ? this.singular : this.plural;
-        }
-    }
-
     /**
      * A key used to represent the currency. This key should be unique to any other
-     * registered currency, and will be used for details such as data management.
+     * registered currency and will be used for details such as data management.
      *
      * @return A key representing the currency
      * @since 5.0.0
@@ -78,7 +66,7 @@ public interface Currency {
      * @return Naming rules for the currency
      * @since 6.0.0
      */
-    Naming naming();
+    Component name();
 
     /**
      * Specifies the symbol that should be used to represent the currency when formatting
@@ -90,36 +78,12 @@ public interface Currency {
     Component symbol();
 
     /**
-     * The amount of money an account using this balance should start with, whether the
-     * account has just been created or has processed a {@link Account#reset() reset} request.
+     * Specifies properties about the currency.
      *
-     * @return The standard starting balance for an account bound to this currency
+     * @return Properties about the currency.
      * @since 6.0.0
      */
-    BigDecimal defaultAccountBalance();
-
-    /**
-     * Indicates how many decimal places should be used when formatting the number for this
-     * currency. These decimal places will always be present, whether needed or unneeded.
-     * For instance, for US currency, we would have a value of 2 to indicate a value
-     * such as $0.00.
-     *
-     * @return The number of decimal places used to format a number
-     * @since 5.0.0
-     */
-    int decimals();
-
-    /**
-     *
-     * @return
-     */
-    BigDecimal minimum();
-
-    /**
-     * 
-     * @return
-     */
-    BigDecimal maximum();
+    CurrencyProperties properties();
 
     /**
      * Creates a generic {@link TagResolver} for users of MiniMessage, which may wish to display a currency
@@ -130,91 +94,48 @@ public interface Currency {
      * @return A TagResolver bundling the relative components of the currency + formatting.
      * @since 6.0.0
      */
-    default TagResolver createTagResolver(final @NotNull BigDecimal amount, final @NotNull Locale locale) {
-        DecimalFormat formatter = new DecimalFormat("#,##0" + Strings.repeat("#", this.decimals()), new DecimalFormatSymbols(locale));
+    default TagResolver createTagResolver(final BigDecimal amount, final Locale locale) {
+        var format = "#,##0";
+        if (this.properties().decimals() > 0) {
+            format += "." + Strings.repeat("#", this.properties().decimals());
+        }
 
-        return TagResolver
-                .builder()
+        DecimalFormat formatter = new DecimalFormat(format, new DecimalFormatSymbols(locale));
+        return TagResolver.builder()
                 .resolver(Placeholder.component("balance", text(formatter.format(amount))))
                 .resolver(Placeholder.component("key", text(this.key().asString())))
                 .tag("symbol", Tag.selfClosingInserting(this.symbol()))
-                .tag("name", (args, context) -> Tag.selfClosingInserting(this.naming().resolve(amount)))
+                .tag("name", (args, context) -> Tag.selfClosingInserting(this.name()))
                 .build();
     }
 
     /**
-     * Given a {@link BigDecimal}, formats the value into a component using the condensed pattern.
-     * This condensed pattern simply uses the {@link #symbol()} versus the contextual names
-     * of the currency to write the component.
-     *
-     * <p>In terms of formatting this amount, the value of {@link Locale#ROOT} will be used
-     * to determine how exactly to write the number.
+     * Formats a {@link BigDecimal} into the currency's formatting pattern, following the root locale standards
+     * set forth by the JVM for decimal formatting.
      *
      * @param amount A {@link BigDecimal} representing some form of monetary value
      * @return A component representing the amount formatted into this currency's locale scheme
-     * @since 5.0.0
+     * @since 6.0.0
      */
-    default Component format(final @NotNull BigDecimal amount) {
-        return this.format(amount, true);
+    default Component format(final BigDecimal amount) {
+        return this.format(amount, Locale.ROOT);
     }
 
     /**
-     * Given a {@link BigDecimal}, formats the value into a component using the condensed pattern.
-     * This condensed pattern simply uses the {@link #symbol()} versus the contextual names
-     * of the currency to write the component.
-     *
-     * <p>In terms of formatting this amount, the given locale will be used for translating
-     * the given number into the locale's method of displaying currencies.
+     * Formats a {@link BigDecimal} into the currency's formatting pattern, following the locale standards
+     * of the given locale for decimal formatting.
      *
      * @param amount A {@link BigDecimal} representing some form of monetary value
      * @return A component representing the amount formatted into this currency's locale scheme
-     * @since 5.0.0
+     * @since 6.0.0
      */
-    default Component format(final @NotNull BigDecimal amount, final @NotNull Locale locale) {
-        return this.format(amount, true, locale);
-    }
-
-    /**
-     * Given a {@link BigDecimal}, formats the value into a component, optionally condensed
-     * or formatted using the {@link Naming#singular()} or {@link Naming#plural()} names, given the value
-     * specified.
-     *
-     * <p>In terms of formatting this amount, the value of {@link Locale#ROOT} will be used
-     * to determine how exactly to write the number.
-     *
-     * @param amount    A {@link BigDecimal} representing some form of monetary value
-     * @param condensed Whether the formatter should use the symbol for the currency, or delegate
-     *                  to the contextual names
-     * @return A component representing the amount formatted into this currency's locale scheme
-     * @since 5.0.0
-     */
-    default Component format(final @NotNull BigDecimal amount, final boolean condensed) {
-        return this.format(amount, condensed, Locale.ROOT);
-    }
-
-    /**
-     * Given a {@link BigDecimal}, formats the value into a component, optionally condensed
-     * or formatted using the {@link Naming#singular()} or {@link Naming#plural()} names, given the value
-     * specified.
-     *
-     * <p>When formatting the amount specified, this will use the given locale to ensure
-     * the formatted value meets the locale's rules. For instance, this will replace dots
-     * with commas where necessary.
-     *
-     * @param amount    A {@link BigDecimal} representing some form of monetary value
-     * @param condensed Whether the formatter should use the symbol for the currency, or delegate
-     *                  to the contextual names
-     * @param locale    The locale that should be used to format the given amount
-     * @return A component representing the amount formatted into this currency's locale scheme
-     * @since 5.0.0
-     */
-    Component format(final @NotNull BigDecimal amount, final boolean condensed, final @NotNull Locale locale);
+    Component format(final BigDecimal amount, final Locale locale);
 
     static Builder builder() {
-        return ServiceProvider.instance().provide(Builder.class);
+        return Impactor.registry().require(Builder.class);
     }
 
-    interface Builder {
+    interface Builder  {
 
         /**
          * The unique key that will be used to describe this currency. A key is the primary means of uniquely
@@ -226,18 +147,17 @@ public interface Currency {
          */
         @CanIgnoreReturnValue
         @Contract("_ -> this")
-        Builder key(final @NotNull Key key);
+        Builder key(final Key key);
 
         /**
-         * The singular representation of the currency's name.
+         * Sets the name of the currency to the given component
          *
-         * @param singular The singular representation of the currency.
-         * @param plural The plural representation of the currency
+         * @param name The name of the currency
          * @return This builder
          */
         @CanIgnoreReturnValue
-        @Contract("_,_ -> this")
-        Builder displayName(final @NotNull Component singular, Component plural);
+        @Contract("_ -> this")
+        Builder name(final Component name);
 
         /**
          * Specifies the symbol used by this currency. For American dollars, this would be the $ symbol.
@@ -247,7 +167,7 @@ public interface Currency {
          */
         @CanIgnoreReturnValue
         @Contract("_ -> this")
-        Builder symbol(final @NotNull Component symbol);
+        Builder symbol(final Component symbol);
 
         /**
          * Specifies the starting balance of an account generated for this currency. Additionally, accounts that
@@ -258,7 +178,7 @@ public interface Currency {
          */
         @CanIgnoreReturnValue
         @Contract("_ -> this")
-        Builder starting(final @NotNull BigDecimal amount);
+        Builder starting(final BigDecimal amount);
 
         /**
          * Specifies the number of decimals allowed when displaying this currency.
@@ -288,7 +208,7 @@ public interface Currency {
          */
         @CanIgnoreReturnValue
         @Contract("_ -> this")
-        Builder formatting(final @NotNull String format);
+        Builder formatting(final String format);
 
         /**
          * The minimum balance an account can hold. Balances are not able to go beyond this value. By default,
@@ -299,7 +219,7 @@ public interface Currency {
          */
         @CanIgnoreReturnValue
         @Contract("_ -> this")
-        Builder minimum(final @NotNull BigDecimal minimum);
+        Builder minimum(final BigDecimal minimum);
 
         /**
          * The maximum balance an account can ever reach. Balances are not able to go beyond this value. By default,
@@ -310,7 +230,7 @@ public interface Currency {
          */
         @CanIgnoreReturnValue
         @Contract("_ -> this")
-        Builder maximum(final @NotNull BigDecimal maximum);
+        Builder maximum(final BigDecimal maximum);
 
         /**
          * Sets the minimum and maximum balance an account will be limited to.
@@ -321,22 +241,8 @@ public interface Currency {
          */
         @CanIgnoreReturnValue
         @Contract("_,_ -> this")
-        Builder boundaries(final @NotNull BigDecimal min, final @NotNull BigDecimal max);
+        Builder boundaries(final BigDecimal min, final BigDecimal max);
 
-        /**
-         *
-         * @param config
-         * @return
-         * @since 6.0.0
-         */
-        Builder banking(final @NotNull Consumer<Banking.Config> config);
-
-        /**
-         * Creates the currency using this builder's configuration. Unfilled fields will supply defaults,
-         * with the only requirement of a currency being its key.
-         *
-         * @return The configured currency
-         */
         Currency build();
 
     }

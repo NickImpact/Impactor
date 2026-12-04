@@ -26,7 +26,6 @@
 package net.impactdev.impactor.api.config.adapter;
 
 import com.google.common.collect.ImmutableList;
-import net.impactdev.impactor.api.core.annotations.DesignBasedOn;
 
 import java.util.List;
 import java.util.Map;
@@ -37,10 +36,6 @@ import java.util.Map;
  *
  * @since 6.0.0
  */
-@DesignBasedOn(
-        github = "https://github.com/LuckPerms/LuckPerms/tree/master",
-        license = "https://github.com/LuckPerms/LuckPerms/blob/master/LICENSE.txt"
-)
 public final class MultiConfigurationAdapter implements ConfigurationAdapter {
 
     private final List<ConfigurationAdapter> adapters;

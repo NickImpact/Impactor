@@ -25,7 +25,7 @@
 
 package net.impactdev.impactor.api.schedulers;
 
-import net.impactdev.impactor.api.platform.events.LifecycleEvents;
+import net.impactdev.impactor.api.platform.events.lifecycle.LifecycleEvents;
 import net.kyori.adventure.key.Key;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.jetbrains.annotations.NotNull;
@@ -33,13 +33,17 @@ import org.jetbrains.annotations.NotNull;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
+/**
+ *
+ * @since 6.0.0
+ */
 public abstract class Scheduler {
 
     private final Key key;
 
     protected Scheduler(final Key key) {
         this.key = key;
-        LifecycleEvents.SERVER_STOPPING.subscribe(event -> this.shutdown());
+        LifecycleEvents.SERVER_SHUTTING_DOWN.subscribe(event -> this.shutdown());
     }
 
     /**
@@ -68,8 +72,7 @@ public abstract class Scheduler {
     public abstract void publish(@NotNull Runnable action);
 
     /**
-     * Submits a task for execution after waiting for the specified delay time. In the case of the
-     * synchronous executor, this might be approximate, and not properly measure the
+     * Submits a task for execution after waiting for the specified delay time.
      *
      * @param action The action to execute
      * @param delay The amount of time to wait before executing
@@ -101,7 +104,7 @@ public abstract class Scheduler {
     public abstract ScheduledTask delayedAndRepeating(@NotNull Runnable action, @NonNegative long delay, @NonNegative long interval, @NotNull TimeUnit unit);
 
     /**
-     * Performs shutdown related tasks required by the scheduler. This should do any necessary clean up to ensure
+     * Performs shutdown-related tasks required by the scheduler. This should do any necessary cleanup to ensure
      * task execution is properly halted.
      */
     public abstract void shutdown();

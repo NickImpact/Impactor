@@ -25,8 +25,6 @@
 
 package net.impactdev.impactor.api.config.adapter;
 
-import net.impactdev.impactor.api.core.annotations.DesignBasedOn;
-
 import java.util.List;
 import java.util.Map;
 
@@ -35,10 +33,6 @@ import java.util.Map;
  *
  * @since 5.0.0
  */
-@DesignBasedOn(
-        github = "https://github.com/LuckPerms/LuckPerms/tree/master",
-        license = "https://github.com/LuckPerms/LuckPerms/blob/master/LICENSE.txt"
-)
 public interface ConfigurationAdapter {
 
     /**

@@ -1,61 +1,89 @@
-/*
- * This file is part of Impactor, licensed under the MIT License (MIT).
- *
- * Copyright (c) 2018-2022 NickImpact
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
- * THE SOFTWARE.
- *
- */
-
 package net.impactdev.impactor.api.networking.messages;
 
-import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import net.impactdev.impactor.api.core.json.GsonOptions;
+import net.impactdev.impactor.api.core.utility.ExpiringSet;
+import net.impactdev.impactor.api.networking.NetworkingService;
+import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+
+import java.time.Instant;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 
 /**
- * Represents the overall system responsible for consuming messages as they are published
- * through the channels.
+ *
+ *
+ * @since 6.0.0
  */
-public interface MessageConsumer {
+public final class MessageConsumer {
+
+    private final NetworkingService service;
+    private final Logger logger;
+
+    private final ExpiringSet<UUID> received = new ExpiringSet<>(2, TimeUnit.MINUTES);
+
+    public MessageConsumer(NetworkingService service, Logger logger) {
+        this.service = service;
+        this.logger = logger;
+    }
 
     /**
-     * Consumes a message instance.
+     * Decodes the given payload into a message, such that the payload is in the valid syntax. Then,
+     * chains the resulting message into the request for {@link #consume(Message)}.
      *
-     * <p>The return type indicates if the platform accepted the message. It is expected
-     * for implementations to return <code>false</code> if a message with an already
-     * received ID has been processed.</p>
-     *
-     * @param message The message being consumed
+     * @param payload The payload encoded in JSON representing the incoming message
+     * @since 6.0.0
      */
-    @CanIgnoreReturnValue
-    void consume(final @NotNull Message message);
+    @SuppressWarnings("PatternValidation")
+    public void consume(String payload) {
+        Objects.requireNonNull(payload, "Payload cannot be null");
+        JsonObject json = GsonOptions.DEFAULT.fromJson(payload, JsonObject.class);
+
+        Key key = this.request(json, "key", element -> Key.key(element.getAsString()));
+        UUID uuid = this.request(json, "uuid", element -> UUID.fromString(element.getAsString()));
+        Instant timestamp = this.request(json, "timestamp", element -> Instant.parse(element.getAsString()));
+
+        Message.Codec<?> codec = this.service.registry().codec(key);
+        if (codec == null) {
+            this.logger.warn("Skipping unknown message type: {}", key);
+            return;
+        }
+
+        Message message = codec.decode(uuid, timestamp, json.getAsJsonObject("content"));
+        this.consume(message);
+    }
 
     /**
-     * Consumes a message via a relative json element.
+     * Consumes the incoming message, hitting it's registered {@link Message.Processor} so long
+     * as one is actually found. Otherwise, the incoming message is to be ignored from further
+     * consumption.
      *
-     * <p>This method will be invoked if the message being consumed was published using
-     * {@link MessageCodec#encode(Message)}.</p>
-     *
-     * @param json The encoding that should be parsed
+     * @param message The incoming message to attempt to consume
+     * @since 6.0.0
      */
-    @CanIgnoreReturnValue
-    void consume(final @NotNull JsonElement json);
+    @SuppressWarnings("unchecked")
+    public void consume(@NotNull Message message) {
+        Objects.requireNonNull(message, "Message cannot be null");
+        if (this.received.add(message.uuid())) {
+            this.logger.debug("Processing message: {} ({})", message.key(), message.uuid());
+
+            Message.Processor<Message> processor = (Message.Processor<Message>) this.service.registry().processor(message.key());
+            processor.process(message);
+        }
+    }
+
+    private <T> T request(JsonObject json, String key, Function<JsonElement, T> transformer) {
+        JsonElement element = json.get(key);
+        if (element == null) {
+            throw new IllegalArgumentException("JSON lacking requested field: " + key);
+        }
+
+        return transformer.apply(element);
+    }
 
 }

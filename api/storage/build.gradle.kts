@@ -7,7 +7,6 @@ plugins {
 dependencies {
     // Impactor
     api(projects.api.core)
-    implementation(projects.loader)
 
     // Google AutoService
     compileOnly(libs.google.auto.service)
